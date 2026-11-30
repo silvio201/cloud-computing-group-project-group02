@@ -39,13 +39,12 @@ Additionally, we want to create a reproducible demo scenario showing the alert f
 
 ## 5. Responsibilities
 
-*(Adjust names and details to the actual group members.)*
-
 | Member | Responsibility |
 |--------|----------------|
-| **[Member A]** | Deployment & infrastructure: Docker Compose setup, Portainer, service networking, reproducibility |
-| **[Member B]** | Metrics & collection: exporters, application instrumentation, Prometheus scrape config, PromQL |
-| **[Member C]** | Visualization & alerting: Grafana dashboards, alert rules, Alertmanager, demo fault-injection scripts |
+| **Felix Anzengruber** | Deployment & infrastructure: Docker Compose setup, Portainer, service networking, reproducibility |
+| **Michael Doppler** | Metrics & collection: exporters, application instrumentation, Prometheus scrape config, PromQL |
+| **Jeanette Erlacher** | Visualization & alerting: Grafana dashboards, alert rules, Alertmanager, demo fault-injection scripts |
+| **All** | Demo Specification and Setup
 
 All members contribute to documentation and the final presentation. Code reviews via GitHub pull requests.
 
