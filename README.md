@@ -13,7 +13,7 @@ This tutorial assumes that docker and docker-compose is already installed on you
 
 ### Portainer
 
-Portainer is a software making it easier to manage Container Stacks, their volumes and network configurations. It also supports administration of multiple docker hosts, although this is not required for our project. Portainer itself also runs ins a container via docker and uses the docker socket in order to administrate docker containers itself.
+Portainer is a software making it easier to manage Container Stacks, their volumes and network configurations. It also supports administration of multiple docker hosts, although this is not required for our project. Portainer itself also runs inside a container via docker and uses the docker socket in order to administrate docker containers itself.
 
 1. Pull and start Portainer container. This command creates a persistent volume to store Portainers data and maps the port 9000 to the localhost port 9000. Additionally, the docker socket is also mapped into the container.
    
