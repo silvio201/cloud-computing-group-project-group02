@@ -21,6 +21,8 @@ services:
       - stack.env
     ports:
       - '2283:2283'
+      - '8081:8081'
+      - '8082:8082'
     depends_on:
       - redis
       - database

@@ -73,4 +73,14 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
    ![](./assets/Immich_1.png)
 4. Click 'Add Stack'
 5. Enter a name (preferably immich) for the new stack.
-6. 
+6. For Build Method choose 'Repository' and enter the following:
+   ![](./assets/Immich_2.png)
+   This pulls the 'docker-compose.yml' and 'stack.env' file from the immich folder in the GitHub repository and deploys the stack with this information. **Important**: Since this is a test setup the database passwords are set to 'postgres'. In a production environment such passwords should of course not be used.
+7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
+8. After the deployment is finished, you should see something like this:
+   ![](./assets/Immich_3.png)
+9. Open http://localhost:2283 in a new tab.
+   ![](./assets/Immich_4.png)
+10. Click 'Getting Started', enter your credentials and click 'Sign Up'.
+11. Immich is now up and running and can be configured as you desire.
+    ![](./assets/Immich_5.png)
