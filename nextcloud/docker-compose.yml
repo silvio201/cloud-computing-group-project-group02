@@ -1,0 +1,27 @@
+version: '2'
+
+services:
+  db:
+    image: mariadb:10.6
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+    env_file:
+      - stack.env
+
+  app:
+    image: nextcloud
+    restart: always
+    ports:
+      - 8080:80
+    links:
+      - db
+    volumes:
+      - nextcloud-data:/var/www/html
+    env_file:
+      - stack.env
+
+volumes:
+  nextcloud-data:
+  nextcloud-db:
