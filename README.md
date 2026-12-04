@@ -84,3 +84,28 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 10. Click 'Getting Started', enter your credentials and click 'Sign Up'.
 11. Immich is now up and running and can be configured as you desire.
     ![](./assets/Immich_5.png)
+
+### Nextcloud
+
+Nextcloud is an open-source file hosting service, which provides the capabilities to store files. Give other user access to those files and collaborate on them. Also tools make it possible to sync files from end devices to your Nextcloud account.
+Our instance uses a MariaDB to store its data and the configuration provided should **NOT** be used as is in productive environments.
+
+1. Open http://localhost:9000
+2. Choose the 'local' environment.
+3. Navigate to 'Stacks'
+4. Click 'Add Stack'
+5. Enter a fitting name (e.g. nextcloud)
+6. For Build Method choose 'Repository' and enter the following:
+   ![](./assets/Nextcloud_1.png)
+7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
+8. After the deployment is finished, you should see something like this:
+   ![](./assets/Nextcloud_2.png)
+9. Open http://localhost:8080 in a new tab
+   ![](./assets/Nextcloud_3.png)
+10. Enter your admin credentials and click 'Install'
+11. Press 'Skip' when asked for Recommended Apps.
+12. Congrats, your Nextcloud Instance is up and running.
+
+#### Nextcloud-exporter
+
+TODO
