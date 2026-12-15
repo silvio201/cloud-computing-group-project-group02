@@ -1,0 +1,42 @@
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+  node_exporter:
+    image: prom/node-exporter
+    container_name: node-exporter
+    restart: unless-stopped
+
+# commented because not compatible with docker desktop
+# TODO: decision for work around
+#  cadvisor:
+#    image: ghcr.io/google/cadvisor:0.56.1
+#    container_name: cadvisor
+#    privileged: true
+#    ports:
+#      - "8085:8080"
+#    volumes:
+#      - /:/rootfs:ro
+#      - /var/run:/var/run:ro
+#      - /sys:/sys:ro
+#      - /var/lib/docker/:/var/lib/docker:ro
+#      - /dev/disk/:/dev/disk:ro
+#    restart: unless-stopped
+
+  nextcloud-exporter:
+    image: ghcr.io/xperimental/nextcloud-exporter:0.7.0
+    container_name: nextcloud-exporter
+    environment:
+      NEXTCLOUD_SERVER: http://host.docker.internal:8080
+      NEXTCLOUD_AUTH_TOKEN: ${NEXTCLOUD_AUTH_TOKEN}
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
