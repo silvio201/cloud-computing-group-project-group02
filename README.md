@@ -128,8 +128,7 @@ Nextcloud's Server Info interface. This requires two one-time configurations, wh
 are performed using `occ` (Nextcloud's command-line tool) within the running container.
 Since NextCloud does not have a direct interface with Prometheus, there is a separate container for the export. To use this container, authentication must be configured. This is handled using a token. 
 1. Create the token Windows/Linux:
-
-1.1 Windows
+Windows
 ```console
 $TOKEN = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
 $TOKEN
@@ -139,7 +138,8 @@ $TOKEN
 059f33d5fe68...ace034cbdf92c161f``
 - Copy the number under $TOKEN
 
-1.2 Linux
+
+Linux
 ```
 TOKEN=$(openssl rand -hex 32)
 echo "$TOKEN"
