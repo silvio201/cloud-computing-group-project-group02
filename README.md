@@ -106,6 +106,64 @@ Our instance uses a MariaDB to store its data and the configuration provided sho
 11. Press 'Skip' when asked for Recommended Apps.
 12. Congrats, your Nextcloud Instance is up and running.
 
-#### Nextcloud-exporter
+### Monitoring: Prometheus & NextCloud Exporter
 
-TODO
+Prometheus is an open-source monitoring system that retrieves (scrapes) time-series data (metrics) from targets at fixed intervals, stores it, and makes it available for querying. In this project, it serves as the central repository for measurement data—which will later be used, among other things, by the Nextcloud exporter.
+
+### Setup
+1. Open http://localhost:9000
+2. Choose the 'local' environment.
+3. Navigate to 'Stacks'
+4. Click 'Add Stack'
+5. Enter a fitting name (e.g. monitoring)
+6. For Build Method choose 'Repository' and enter the following:
+![](assets/Prometheus_setup.png)
+8. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
+9. After the deployment is finished, you should see something like this:
+![](assets/Prometheus_setup_2.png)
+
+#### Prepare NextCloud for export
+Nextcloud does not have its own Prometheus metrics. The `nextcloud-exporter` reads them via
+Nextcloud's Server Info interface. This requires two one-time configurations, which
+are performed using `occ` (Nextcloud's command-line tool) within the running container.
+Since NextCloud does not have a direct interface with Prometheus, there is a separate container for the export. To use this container, authentication must be configured. This is handled using a token. 
+1. Create the token:
+```console
+$TOKEN = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+$TOKEN
+```
+- You should find an entry like:
+``PS C:\WINDOWS\system32> $TOKEN
+059f33d5fe68...ace034cbdf92c161f``
+- Copy the number under $TOKEN
+
+2. Set the Acess token
+```console
+docker exec -u www-data nextcloud-app-1 php occ config:app:set serverinfo token --value "$TOKEN"
+```
+- `docker exec -u www-data nextcloud-app-1` executes a command in the running Nextcloud container
+    as the `www-data` user (the user of the web server that hosts Nextcloud).
+- `php occ config:app:set serverinfo token` stores a token for the `serverinfo` app,
+  which provides the monitoring data.
+- The exporter logs in using this token. This way, no admin password needs to be included in the configuration,
+  and the token grants access only to the monitoring data.
+- `$TOKEN` is a random value. It must be set identically in Portainer as
+  the environment variable `NEXTCLOUD_AUTH_TOKEN`.
+
+3. Set the enviromental variable.
+- Go to Stack. 
+- Open monitoring.
+- Click on Edit stacks setting.
+![](assets/Prometheus_setup_3.png)
+- Scroll down to Environment variables and enter following: 
+!(assets/Prometheus_setup_4.png)
+Use for value the copied token from the console
+- Click 'Save setting'
+- Stop and rerun the Stack monitoring.
+
+#### Testing NextCloud and Immich Export
+1. Open http://localhost:9090. There you find the Prometheus interface.
+2. Testing nextcloud-exporter: Click on `Add query`, enter `nextcloud_up` - execute the query.
+![](assets/Prometheus_setup_7.png)
+3. Testing immich export: Click on `Add query`, enter `up{job=~"immich.*"}` - execute the query.
+![](assets/Prometheus_setup_8.png)
