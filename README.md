@@ -127,7 +127,9 @@ Nextcloud does not have its own Prometheus metrics. The `nextcloud-exporter` rea
 Nextcloud's Server Info interface. This requires two one-time configurations, which
 are performed using `occ` (Nextcloud's command-line tool) within the running container.
 Since NextCloud does not have a direct interface with Prometheus, there is a separate container for the export. To use this container, authentication must be configured. This is handled using a token. 
-1. Create the token:
+1. Create the token Windows/Linux:
+
+1.1 Windows
 ```console
 $TOKEN = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
 $TOKEN
@@ -136,6 +138,13 @@ $TOKEN
 ``PS C:\WINDOWS\system32> $TOKEN
 059f33d5fe68...ace034cbdf92c161f``
 - Copy the number under $TOKEN
+
+1.2 Linux
+```
+TOKEN=$(openssl rand -hex 32)
+echo "$TOKEN"
+```
+- The token is printed but is also stored in the $TOKEN variable which can be used in the next section to set the access token
 
 2. Set the Acess token
 ```console
@@ -156,7 +165,7 @@ docker exec -u www-data nextcloud-app-1 php occ config:app:set serverinfo token 
 - Click on Edit stacks setting.
 ![](assets/Prometheus_setup_3.png)
 - Scroll down to Environment variables and enter following: 
-!(assets/Prometheus_setup_4.png)
+![](assets/Prometheus_setup_4.png)
 Use for value the copied token from the console
 - Click 'Save setting'
 - Stop and rerun the Stack monitoring.
