@@ -1,0 +1,30 @@
+version: '13.4' #runnin on alpine linux - standard version
+services:
+  grafana:
+    image: grafana/grafana #grafana/grafana is the open source varient!
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      #Default values
+      #GF_PATHS_CONFIG	/etc/grafana/grafana.ini
+      #GF_PATHS_DATA	/var/lib/grafana
+      #GF_PATHS_HOME	/usr/share/grafana
+      #GF_PATHS_LOGS	/var/log/grafana
+      #GF_PATHS_PLUGINS	/var/lib/grafana/plugins
+      #GF_PATHS_PROVISIONING	/etc/grafana/provisioning
+      - GF_LOG_LEVEL=debug
+      PROMETHEUS_URL: http://localhost:9090
+    ports:
+      - '3000:3000'
+    volumes:
+      - 'grafana_storage:/var/lib/grafana'
+    networks:
+      - monitoring_default
+
+volumes:
+  grafana_storage: {}
+
+networks:
+        monitoring_default: #Linking the containers to each other
+            external: true #because runs in different stack
+            name: monitoring_default

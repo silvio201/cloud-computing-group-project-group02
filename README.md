@@ -176,3 +176,16 @@ Use for value the copied token from the console
 ![](assets/Prometheus_setup_7.png)
 3. Testing immich export: Click on `Add query`, enter `up{job=~"immich.*"}` - execute the query.
 ![](assets/Prometheus_setup_8.png)
+
+
+### Visualising the Data (Grafana)
+
+#### Setup
+1. Open http://localhost:9000
+2. Choose the 'local' environment.
+3. Navigate to 'Stacks'
+4. Click 'Add Stack'
+5. Enter a fitting name (e.g. visualation)
+
+
+
