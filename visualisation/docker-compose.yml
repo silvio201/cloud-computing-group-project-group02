@@ -19,12 +19,12 @@ configs:
   prometheus_ds:
     content: |
       apiVersion: 1
-        datasources:
+      datasources:
         - name: Prometheus
-            type: prometheus
-            access: proxy
-            url: http://prometheus:9090
-            isDefault: true
+          type: prometheus
+          access: proxy
+          url: http://prometheus:9090
+          isDefault: true
 
 volumes:
   grafana_storage: {}
