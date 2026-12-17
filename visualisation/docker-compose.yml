@@ -12,12 +12,12 @@ services:
       #GF_PATHS_LOGS	/var/log/grafana
       #GF_PATHS_PLUGINS	/var/lib/grafana/plugins
       #GF_PATHS_PROVISIONING	/etc/grafana/provisioning
-      - GF_LOG_LEVEL=debug
-      PROMETHEUS_URL: http://localhost:9090
+      GF_LOG_LEVEL=debug
     ports:
       - '3000:3000'
     volumes:
       - 'grafana_storage:/var/lib/grafana'
+      - './datasources:/etc/grafana/provisioning/datasources:ro'
     networks:
       - monitoring_default
 
