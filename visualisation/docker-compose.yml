@@ -12,7 +12,7 @@ services:
       #GF_PATHS_LOGS	/var/log/grafana
       #GF_PATHS_PLUGINS	/var/lib/grafana/plugins
       #GF_PATHS_PROVISIONING	/etc/grafana/provisioning
-      GF_LOG_LEVEL=debug
+      GF_LOG_LEVEL: debug
     ports:
       - '3000:3000'
     volumes:
