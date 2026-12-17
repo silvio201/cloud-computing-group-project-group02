@@ -9,6 +9,7 @@ services:
       - '3000:3000'
     volumes:
       - 'grafana_storage:/var/lib/grafana'
+      #./datasources/prometheus.yml
       - './datasources:/etc/grafana/provisioning/datasources:ro'
     networks:
       - monitoring_default
