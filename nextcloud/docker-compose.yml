@@ -10,7 +10,7 @@ services:
     env_file:
       - stack.env
     networks:
-      - nextcloud_internal
+      - internal
 
   app:
     image: nextcloud
@@ -24,7 +24,7 @@ services:
     env_file:
       - stack.env
     networks:
-      - nextcloud_internal
+      - internal
       - monitoring_default
 
 volumes:
@@ -33,7 +33,7 @@ volumes:
 
 
 networks:
-  nextcloud_internal: null
+  internal: null
   monitoring_default:
     external: true
     name: monitoring_default

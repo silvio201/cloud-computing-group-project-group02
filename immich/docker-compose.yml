@@ -31,7 +31,7 @@ services:
       disable: false
     networks:
       - monitoring_default
-      - immich_internal
+      - internal
 
   immich-machine-learning:
     container_name: immich_machine_learning
@@ -49,7 +49,7 @@ services:
     healthcheck:
       disable: false
     networks:
-      - immich_internal
+      - internal
 
   redis:
     container_name: immich_redis
@@ -58,7 +58,7 @@ services:
       test: redis-cli ping || exit 1
     restart: always
     networks:
-      - immich_internal
+      - internal
 
   database:
     container_name: immich_postgres
@@ -77,10 +77,10 @@ services:
       - stack.env
     shm_size: 128mb
     restart: always
-    healthcheck:
+    healthcheck:    n
       disable: false
     networks:
-      - immich_internal
+      - internal
 
 volumes:
   model-cache:
@@ -88,7 +88,7 @@ volumes:
   immich-db:
 
 networks:
-  immich_internal: null
+  internal: null
   monitoring_default:
       external: true
       name: monitoring_default
