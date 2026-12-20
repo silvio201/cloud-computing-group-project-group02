@@ -1,0 +1,35 @@
+services:
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_LOG_LEVEL: debug
+    ports:
+      - "3000:3000"
+    volumes:
+      - "grafana_storage:/var/lib/grafana"
+    configs:
+      - source: prometheus_ds
+        target: /etc/grafana/provisioning/datasources/prometheus.yml
+    networks:
+      - monitoring_default
+
+configs:
+  prometheus_ds:
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          access: proxy
+          url: http://prometheus:9090
+          isDefault: true
+
+volumes:
+  grafana_storage: {}
+
+networks:
+  monitoring_default:
+    external: true
+    name: monitoring_default

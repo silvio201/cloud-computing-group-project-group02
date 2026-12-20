@@ -16,27 +16,25 @@ services:
     container_name: node-exporter
     restart: unless-stopped
 
-# commented because not compatible with docker desktop
-# TODO: decision for work around
-#  cadvisor:
-#    image: ghcr.io/google/cadvisor:0.56.1
-#    container_name: cadvisor
-#    privileged: true
-#    ports:
-#      - "8085:8080"
-#    volumes:
-#      - /:/rootfs:ro
-#      - /var/run:/var/run:ro
-#      - /sys:/sys:ro
-#      - /var/lib/docker/:/var/lib/docker:ro
-#      - /dev/disk/:/dev/disk:ro
-#    restart: unless-stopped
+  cadvisor:
+    image: ghcr.io/google/cadvisor
+    container_name: cadvisor
+    privileged: false
+    ports:
+      - "8085:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:rw
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: unless-stopped
 
   nextcloud-exporter:
     image: ghcr.io/xperimental/nextcloud-exporter:0.7.0
     container_name: nextcloud-exporter
     environment:
-      NEXTCLOUD_SERVER: http://host.docker.internal:8080
+      NEXTCLOUD_SERVER: http://nextcloud-app-1:80
       NEXTCLOUD_AUTH_TOKEN: ${NEXTCLOUD_AUTH_TOKEN}
     restart: unless-stopped
 
@@ -53,12 +51,15 @@ configs:
         - job_name: node
           static_configs:
             - targets: ["node-exporter:9100"]
+        - job_name: cadvisor
+          static_configs:
+            - targets: ["cadvisor:8080"]
         - job_name: immich-api
           static_configs:
-            - targets: ["host.docker.internal:8081"]
+            - targets: ["immich_server:8081"]
         - job_name: immich-microservices
           static_configs:
-            - targets: ["host.docker.internal:8082"]
+            - targets: ["immich_server:8082"]
         - job_name: nextcloud
           static_configs:
             - targets: ["nextcloud-exporter:9205"]
