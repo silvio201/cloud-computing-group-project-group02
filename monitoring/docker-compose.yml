@@ -36,7 +36,7 @@ services:
     image: ghcr.io/xperimental/nextcloud-exporter:0.7.0
     container_name: nextcloud-exporter
     environment:
-      NEXTCLOUD_SERVER: http://nextcloud-app-1:8080
+      NEXTCLOUD_SERVER: http://nextcloud-app-1:80
       NEXTCLOUD_AUTH_TOKEN: ${NEXTCLOUD_AUTH_TOKEN}
     restart: unless-stopped
 
