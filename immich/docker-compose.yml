@@ -77,3 +77,8 @@ volumes:
   model-cache:
   immich-data:
   immich-db:
+
+networks:
+  monitoring_default:
+    external: true
+    name: monitoring_default

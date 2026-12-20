@@ -25,3 +25,9 @@ services:
 volumes:
   nextcloud-data:
   nextcloud-db:
+
+
+networks:
+  monitoring_default:
+    external: true
+    name: monitoring_default
