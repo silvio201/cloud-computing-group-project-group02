@@ -29,6 +29,8 @@ services:
     restart: always
     healthcheck:
       disable: false
+    networks:
+      - monitoring_default
 
   immich-machine-learning:
     container_name: immich_machine_learning
