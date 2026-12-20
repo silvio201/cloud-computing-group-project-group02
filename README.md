@@ -72,7 +72,7 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 3. Navigate to 'Stacks'
    ![](./assets/Immich_1.png)
 4. Click 'Add Stack'
-5. Enter a name (preferably immich) for the new stack.
+5. Enter as name "immich" for the new stack.
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Immich_2.png)
    This pulls the 'docker-compose.yml' and 'stack.env' file from the immich folder in the GitHub repository and deploys the stack with this information. **Important**: Since this is a test setup the database passwords are set to 'postgres'. In a production environment such passwords should of course not be used.
@@ -94,7 +94,7 @@ Our instance uses a MariaDB to store its data and the configuration provided sho
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
 4. Click 'Add Stack'
-5. Enter a fitting name (e.g. nextcloud)
+5. Enter as name "nextcloud"
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Nextcloud_1.png)
 7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
@@ -116,7 +116,7 @@ Prometheus is an open-source monitoring system that retrieves (scrapes) time-ser
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
 4. Click 'Add Stack'
-5. Enter a fitting name (e.g. monitoring)
+5. Enter as name "monitoring"
 6. For Build Method choose 'Repository' and enter the following:
 ![](assets/Prometheus_setup.png)
 8. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
@@ -168,13 +168,10 @@ Use for value the copied token from the console
 - Click 'Save setting'
 - Stop and rerun the Stack monitoring.
 
-#### Testing NextCloud and Immich Export
+#### Testing Exports
 1. Open http://localhost:9090. There you find the Prometheus interface.
-2. Testing nextcloud-exporter: Click on `Add query`, enter `nextcloud_up` - execute the query.
-![](assets/Prometheus_setup_7.png)
-3. Testing immich export: Click on `Add query`, enter `up{job=~"immich.*"}` - execute the query.
+2. Go to http://localhost:9090/targets here you can see if the exporters are up:
 ![](assets/Prometheus_setup_8.png)
-
 
 ### Visualising the Data (Grafana)
 
@@ -183,7 +180,20 @@ Use for value the copied token from the console
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
 4. Click 'Add Stack'
-5. Enter a fitting name (e.g. visualation)
+5. Enter as name: "visualisation"
+![](assets/grafana_setup_1.png)
+6. Click Deploy and wait grafana container is running
+
+#### Grafana
+1. Open Grafana (http://localhost:3000/)
+2. Go to Dashboards and import the dashboard under visualisation named Overview_Dashboard.json
+![](assets/grafana_dashboard_1.png)
+![](assets/grafana_dashboard_2.png)
+3. click Import
+4. Under Dashboards the new Dashboard should now appear!
+![](assets/grafana_dashboard_3.png)
+5. Open the Dashboard and you can now see the metrics exported by Prometheus
+![](assets/grafana_dashboard_4.png)
 
 
 
