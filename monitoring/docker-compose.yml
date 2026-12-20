@@ -16,7 +16,7 @@ services:
     container_name: node-exporter
     restart: unless-stopped
 
-   cadvisor:
+  cadvisor:
     image: ghcr.io/google/cadvisor:0.56.1
     container_name: cadvisor
     privileged: true
