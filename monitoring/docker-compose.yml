@@ -17,11 +17,9 @@ services:
     restart: unless-stopped
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:0.56.1
+    image: ghcr.io/google/cadvisor
     container_name: cadvisor
-    privileged: true
-    devices:
-      - /dev/kmsg
+    privileged: false
     ports:
       - "8085:8080"
     volumes:
