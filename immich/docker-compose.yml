@@ -77,7 +77,7 @@ services:
       - stack.env
     shm_size: 128mb
     restart: always
-    healthcheck:    n
+    healthcheck:
       disable: false
     networks:
       - internal
