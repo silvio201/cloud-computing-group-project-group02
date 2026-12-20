@@ -101,8 +101,9 @@ Our instance uses a MariaDB to store its data and the configuration provided sho
 8. After the deployment is finished, you should see something like this:
    ![](./assets/Nextcloud_2.png)
 9. Open http://localhost:8080 in a new tab
-   ![](./assets/Nextcloud_3.png)
-10. Enter your admin credentials and click 'Install'
+10. Enter your credentials and click 'Continue'
+  - User: admin 
+  - Password: nextcloud
 11. Press 'Skip' when asked for Recommended Apps.
 12. Congrats, your Nextcloud Instance is up and running.
 
@@ -140,7 +141,7 @@ $TOKEN
 - Copy the number under $TOKEN
 
 Linux
-```
+```console
 TOKEN=$(openssl rand -hex 32)
 echo "$TOKEN"
 ```
@@ -148,16 +149,13 @@ echo "$TOKEN"
 
 2. Set the Acess token
 ```console
-docker exec -u www-data nextcloud-app-1 php occ config:app:set serverinfo token --value "$TOKEN"
+sudo docker exec -u www-data nextcloud-app-1 php occ config:app:set serverinfo token --value "$TOKEN"
 ```
-- `docker exec -u www-data nextcloud-app-1` executes a command in the running Nextcloud container
-    as the `www-data` user (the user of the web server that hosts Nextcloud).
-- `php occ config:app:set serverinfo token` stores a token for the `serverinfo` app,
-  which provides the monitoring data.
-- The exporter logs in using this token. This way, no admin password needs to be included in the configuration,
+This executes `docker exec -u www-data nextcloud-app-1` executes a command in the running Nextcloud container as the `www-data` user (the user of the web server that hosts Nextcloud). 
+Then executes `php occ config:app:set serverinfo token` stores a token for the `serverinfo` app, which provides the monitoring data.
+- The exporter signs in using this token. This way, no admin password needs to be included in the configuration,
   and the token grants access only to the monitoring data.
-- `$TOKEN` is a random value. It must be set identically in Portainer as
-  the environment variable `NEXTCLOUD_AUTH_TOKEN`.
+- `$TOKEN` is a random value. It must be set identically in Portainer as the environment variable `NEXTCLOUD_AUTH_TOKEN`.
 
 3. Set the enviromental variable.
 - Go to Stack. 
