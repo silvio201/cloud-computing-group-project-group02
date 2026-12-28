@@ -49,6 +49,8 @@ Portainer is a software making it easier to manage Container Stacks, their volum
 9. Click on 'Getting Started' and now you should see something like this:
    ![](./assets/Portainer_3_Setup.png)
 10. Portainer is now connected to the local Docker installation and can be used to instrument applications.
+11. At last create a new network to make communication between our containers easier (see screenshot)
+   ![](./assets/Portainer_setup_network.png)
 
 ### Add GitHub as Source in Portainer
 
@@ -186,13 +188,14 @@ Use for value the copied token from the console
 
 #### Grafana
 1. Open Grafana (http://localhost:3000/)
-2. Go to Dashboards and import the dashboard under visualisation named Overview_Dashboard.json
+2. Default User: "admin" with Default Password: "admin" 
+3. Go to Dashboards and import the dashboard under visualisation named Overview_Dashboard.json
 ![](assets/grafana_dashboard_1.png)
 ![](assets/grafana_dashboard_2.png)
-3. click Import
-4. Under Dashboards the new Dashboard should now appear!
+4. click Import
+5. Under Dashboards the new Dashboard should now appear!
 ![](assets/grafana_dashboard_3.png)
-5. Open the Dashboard and you can now see the metrics exported by Prometheus
+6. Open the Dashboard and you can now see the metrics exported by Prometheus
 ![](assets/grafana_dashboard_4.png)
 
 
