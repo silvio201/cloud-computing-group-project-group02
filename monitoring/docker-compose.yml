@@ -9,11 +9,19 @@ services:
     configs:
       - source: prometheus_config
         target: /etc/prometheus/prometheus.yml
+      #rules for alerts
+      - source: prometheus_rules
+        target: /etc/prometheus/alerts.yml
     restart: unless-stopped
 
   node_exporter:
     image: prom/node-exporter
     container_name: node-exporter
+    # zugriff auf disk
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro #,rslave
     restart: unless-stopped
 
   cadvisor:
@@ -44,6 +52,8 @@ configs:
     content: |
       global:
         scrape_interval: 15s
+      rule_files:
+        - /etc/prometheus/alerts.yml
       scrape_configs:
         - job_name: prometheus
           static_configs:
@@ -52,6 +62,7 @@ configs:
           static_configs:
             - targets: ["node-exporter:9100"]
         - job_name: cadvisor
+          track_timestamps_staleness: true
           static_configs:
             - targets: ["cadvisor:8080"]
         - job_name: immich-api
@@ -63,6 +74,49 @@ configs:
         - job_name: nextcloud
           static_configs:
             - targets: ["nextcloud-exporter:9205"]
+  #alerts
+  prometheus_rules:
+    content: |
+      groups:
+        - name: disk
+          rules:
+            - alert: DiskFastVoll
+              expr: |
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
+                         / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
+      
+        - name: containers
+          rules:
+            - alert: ImmichDown
+              expr: absent(container_last_seen{name="immich_server"}) and on() (up{job="cadvisor"} == 1)
+              for: 30s
+              labels: { severity: warning, remediation: restart, container: immich_server }
+              annotations: { summary: "Immich Server läuft nicht" }
+      
+            - alert: NextcloudDown
+              expr: absent(container_last_seen{name="nextcloud-app-1"}) and on() (up{job="cadvisor"} == 1)
+              for: 30s
+              labels: { severity: warning, remediation: restart, container: nextcloud-app-1 }
+              annotations: { summary: "Nextcloud läuft nicht" }
+      
+            - alert: NextcloudUnreachable
+              expr: nextcloud_up == 0
+              for: 2m
+              labels: { severity: warning, remediation: restart, container: nextcloud-app-1 }
+              annotations: { summary: "Nextcloud antwortet nicht" }
+      
+        - name: metrics-scraper
+          rules:
+            - alert: TargetDown
+              expr: up == 0
+              for: 1m
+              labels: { severity: critical }
+              annotations: { summary: "Target {{ $$labels.job }} ist nicht erreichbar" }
 
 volumes:
   prometheus-data:
