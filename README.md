@@ -192,6 +192,23 @@ Prometheus is an open-source monitoring system that retrieves (scrapes) time-ser
 9. After the deployment is finished, you should see something like this:
 ![](assets/Prometheus_setup_2.png)
 
+#### Disk alerts (override for Windows)
+
+Prometheus raises an alert if the system disk or one of the two virtual disks is at least 90 % full. For the virtual disks it also alerts if the disk is not mounted. The rules identify a disk by its mountpoint as reported by `node_exporter`:
+
+| Variable | Disk | Default (Linux) |
+|---|---|---|
+| `HOST_DISK_MOUNT` | system disk | `/` |
+| `IMMICH_DISK_MOUNT` | Immich virtual disk | `/mnt/immich-disk` |
+| `NEXTCLOUD_DISK_MOUNT` | Nextcloud virtual disk | `/mnt/nextcloud-disk` |
+
+On Linux nothing has to be configured. On Windows, Docker runs inside a virtual machine, so the mountpoints differ:
+
+1. Deploy the monitoring stack, open http://localhost:9090 and run the query `node_filesystem_size_bytes`.
+2. Find the entries for your disks and note the value of their `mountpoint` label. Drive `C:` usually appears as `/mnt/host/c`. The virtual disks can be recognised by their size of about 2 GB.
+3. In Portainer open the stack `monitoring`, add the variables from the table with these values under "Environment variables" and redeploy the stack.
+4. Check on http://localhost:9090/rules that the queries contain your values.
+
 #### Prepare NextCloud for export
 Nextcloud does not have its own Prometheus metrics. The `nextcloud-exporter` reads them via
 Nextcloud's Server Info interface. This requires two one-time configurations, which
