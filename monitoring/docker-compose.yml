@@ -15,6 +15,13 @@ services:
     image: prom/node-exporter
     container_name: node-exporter
     restart: unless-stopped
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+    volumes:
+      - /:/host:ro,rslave
 
   cadvisor:
     image: ghcr.io/google/cadvisor
