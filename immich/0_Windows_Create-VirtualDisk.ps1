@@ -1,8 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$Size = "2GB",
-    [string]$ImagePath = (Join-Path $PWD "nextcloud.vhdx"),
-    [string]$MountPath = "C:\mnt\nextcloud-disk",
+    [string]$ImagePath = (Join-Path $PWD "immich.vhdx"),
+    [string]$MountPath = "C:\mnt\immich-disk",
     [string]$OwnerUidGid = "33:33",
     [ValidateSet("NTFS", "ReFS")][string]$FileSystem = "NTFS"
 )

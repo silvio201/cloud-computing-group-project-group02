@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$ImagePath = (Join-Path $PWD "nextcloud.vhdx"),
-    [string]$MountPath = "C:\mnt\nextcloud-disk"
+    [string]$ImagePath = (Join-Path $PWD "immich.vhdx"),
+    [string]$MountPath = "C:\mnt\immich-disk"
 )
 
 Set-StrictMode -Version Latest

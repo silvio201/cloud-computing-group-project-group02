@@ -1,2 +1,0 @@
-sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
-sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
