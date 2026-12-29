@@ -19,6 +19,7 @@ services:
       - db
     volumes:
       - /mnt/nextcloud-disk:/var/www/html
+      # Windows: - C:/mnt/nextcloud-disk:/var/www/html
     env_file:
       - stack.env
     networks:

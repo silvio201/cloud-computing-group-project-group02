@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SIZE="${1:-1G}"
+SIZE="${1:-2G}"
 IMG_PATH="${2:-$PWD/nextcloud.img}"
 MOUNT_DIR="${3:-$PWD/nextcloud-disk}"
 OWNER_UID_GID="${4:-33:33}"
