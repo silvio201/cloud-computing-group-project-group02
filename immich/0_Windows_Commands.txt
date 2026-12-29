@@ -1,0 +1,2 @@
+.\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk" -OwnerUidGid "33:33"
+.\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"

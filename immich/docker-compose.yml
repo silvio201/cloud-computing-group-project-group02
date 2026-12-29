@@ -16,7 +16,8 @@ services:
     #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
     volumes:
       # Do not edit the next line. If you want to change the media storage location on your system, edit the value of UPLOAD_LOCATION in the .env file
-      - immich-data:/data
+      #- immich-data:/data
+      - ${UPLOAD_LOCATION}:/data
     env_file:
       - stack.env
     ports:

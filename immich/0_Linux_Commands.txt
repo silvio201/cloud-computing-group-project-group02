@@ -1,0 +1,2 @@
+sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
