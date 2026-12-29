@@ -20,7 +20,7 @@ services:
     links:
       - db
     volumes:
-      - nextcloud-data:/var/www/html
+      - ./nextcloud-disk:/var/www/html
     env_file:
       - stack.env
     networks:
