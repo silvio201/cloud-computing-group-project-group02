@@ -9,6 +9,8 @@ services:
       - nextcloud-db:/var/lib/mysql
     env_file:
       - stack.env
+    networks:
+      - internal
 
   app:
     image: nextcloud
@@ -21,7 +23,17 @@ services:
       - nextcloud-data:/var/www/html
     env_file:
       - stack.env
+    networks:
+      - internal
+      - monitoring_default
 
 volumes:
   nextcloud-data:
   nextcloud-db:
+
+
+networks:
+  internal: null
+  monitoring_default:
+    external: true
+    name: monitoring_default
