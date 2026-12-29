@@ -18,7 +18,7 @@ services:
     depends_on:
       - db
     volumes:
-      - ./nextcloud-disk:/var/www/html
+      - /mnt/nextcloud-disk:/var/www/html
     env_file:
       - stack.env
     networks:
