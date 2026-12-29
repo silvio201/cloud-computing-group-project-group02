@@ -69,10 +69,34 @@ In this section we will add this GitHub repository as a source in Portainer. Thi
 Immich is an open-source software providing a Google Photos like functionality. It manages Images and Videos, you can create Albums and the machine learning software identifies faces and groups them accordingly.
 Our Immich instance consists of the Immich Server, the Immich machine learning container, a redis key-value storage and a postgres database. These 4 containers will be hosted in a single stack.
 
+Before we configure Immich we will first setup a virtual disk which we will use later for test purposes:
+
+Setup virtual disk (Linux)
+1. Navigate using the terminal to where the git repo is located and navigate into ./immich
+2. Run the following command:
+    sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+3. This created a virtual disk and mounted it under mnt/nextcloud-disk
+In case something does not work you can run the delete script: sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+
+Setup virtual disk (Windows)
+1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
+2. Run the following command:
+    .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk" -OwnerUidGid "33:33"
+3. This created a virtual disk and mounted it under C:\mnt\immich-disk
+In case something does not work you can run the delete script: .\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
+
+
 1. Open http://localhost:9000
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
    ![](./assets/Immich_1.png)
+   Linux:
+   Click load variables from .env file and select immich/stack.env
+   ![](./assets/Immich_path_stack_env.png)
+   Windows:
+   Before import first open immich/stack.env file and uncomment the #Windows line and comment the other UPLOAD_LOCATION variable. 
+   Afterward click load variables from .env file and select immich/stack.env
+   ![](./assets/Immich_path_stack_env.png)
 4. Click 'Add Stack'
 5. Enter as name "immich" for the new stack.
 6. For Build Method choose 'Repository' and enter the following:
