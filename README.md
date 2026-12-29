@@ -92,6 +92,27 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 Nextcloud is an open-source file hosting service, which provides the capabilities to store files. Give other user access to those files and collaborate on them. Also tools make it possible to sync files from end devices to your Nextcloud account.
 Our instance uses a MariaDB to store its data and the configuration provided should **NOT** be used as is in productive environments.
 
+Before we configure Nextcloud we will first setup a virtual disk which we will use later for test purposes:
+
+Setup virtual disk (Linux)
+1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
+2. Run the following command:
+    sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
+3. This created a virtual disk and mounted it under mnt/nextcloud-disk
+In case something does not work you can run the delete script: sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
+
+Setup virtual disk (Windows)
+1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
+2. Run the following command:
+    .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk" -OwnerUidGid "33:33"
+3. This created a virtual disk and mounted it under C:\mnt\nextcloud-disk
+4. Since Windows and Linux use differnt file path there needs to be a manual step in the nextcloud/docker-compose.yml file:
+    ![](./assets/Nextcloud_0.png)
+   You need to comment out the #Windows... part and comment the line about with #
+5. Docker should now be using the virtual disk created
+In case something does not work you can run the delete script: .\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
+
+Setup of nextcloud
 1. Open http://localhost:9000
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
