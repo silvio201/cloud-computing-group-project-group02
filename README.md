@@ -281,7 +281,43 @@ Use for value the copied token from the console
 6. Open the Dashboard and you can now see the metrics exported by Prometheus
 ![](assets/grafana_dashboard_4.png)
 
+## Testing
 
+This section shows how to inject faults on purpose to check that monitoring, alerting and remediation react as intended.
 
+### Where to watch
 
+| URL | Content |
+|---|---|
+| http://localhost:9090/alerts | State of all alert rules (inactive, pending, firing) |
+| http://localhost:9093 | Alerts received by the Alertmanager |
+| http://localhost:8025 | Mails sent to humans (Mailpit) |
+| http://localhost:3000 | Grafana dashboard |
 
+Alerts that can be solved by a restart (`ImmichDown`, `NextcloudDown`, `NextcloudUnreachable`) are sent to the Remediation Controller and do not create a mail themselves. All other alerts are sent by mail.
+
+### Fault injection for Immich
+
+The scripts are located in `fault-injection/immich`. They are written for Linux, require the whole setup from above to be running and must be executed with `sudo`:
+
+```console
+cd fault-injection/immich
+sudo ./01_stop-server.sh
+```
+
+| Script | Injected fault | Solvable by restart | Expected behaviour |
+|---|---|---|---|
+| `01_stop-server.sh` | The Immich server container is stopped | yes | `ImmichDown` fires and the Remediation Controller restarts the container. The script prints the time until Immich answers again (time to recovery). |
+| `02_repeated-stop.sh` | The server is stopped again after every recovery (5 rounds) | yes, up to the retry limit | The controller stops restarting after its maximum number of retries and escalates. |
+| `03_broken-storage.sh` | The `.immich` marker files, which Immich checks on startup, are renamed | no | Immich fails to start after every restart. A human has to step in. |
+| `04_disk-full.sh` | The Immich virtual disk is filled to about 93 % | no | `ImmichDiskFastVoll` fires and a mail is sent. |
+
+Without a running Remediation Controller the container is not restarted automatically. After `01_stop-server.sh` you can start it yourself with `sudo docker start immich_server`.
+
+### Reset
+
+Run the reset script after a test, especially after `03_broken-storage.sh` and `04_disk-full.sh`. It removes the fill file, restores the marker files and restarts Immich. No photos are deleted.
+
+```console
+sudo ./reset.sh
+```
