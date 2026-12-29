@@ -101,30 +101,48 @@ configs:
   prometheus_rules:
     content: |
       groups:
-        #- name: disk
-        #  rules:
-        #    - alert: DiskFastVoll Windows
-        #      expr: |
-        #        100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
-        #                 / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
-        #      for: 1m
-        #      labels:
-        #        severity: warning
-        #      annotations:
-        #        summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
-      
+        # Disk mountpoints: Linux defaults, override in Portainer if they differ
         - name: disk
           rules:
-            - alert: DiskFastVoll Linux
+            - alert: HostDiskFastVoll
               expr: |
-                100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
-                         / node_filesystem_size_bytes{mountpoint="/"}) >= 90
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="${HOST_DISK_MOUNT:-/}"}
+                         / node_filesystem_size_bytes{mountpoint="${HOST_DISK_MOUNT:-/}"}) >= 90
               for: 1m
-              labels:
-                severity: warning
+              labels: { severity: warning, disk: host }
               annotations:
-                summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
-      
+                summary: "System-Disk ist zu {{ $$value | humanize }} % belegt"
+
+            - alert: ImmichDiskFastVoll
+              expr: |
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="${IMMICH_DISK_MOUNT:-/mnt/immich-disk}"}
+                         / node_filesystem_size_bytes{mountpoint="${IMMICH_DISK_MOUNT:-/mnt/immich-disk}"}) >= 90
+              for: 1m
+              labels: { severity: warning, disk: immich }
+              annotations:
+                summary: "Immich-Disk ist zu {{ $$value | humanize }} % belegt"
+
+            - alert: ImmichDiskFehlt
+              expr: absent(node_filesystem_size_bytes{mountpoint="${IMMICH_DISK_MOUNT:-/mnt/immich-disk}"})
+              for: 1m
+              labels: { severity: critical, disk: immich }
+              annotations: { summary: "Immich-Disk ist nicht gemountet" }
+
+            - alert: NextcloudDiskFastVoll
+              expr: |
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="${NEXTCLOUD_DISK_MOUNT:-/mnt/nextcloud-disk}"}
+                         / node_filesystem_size_bytes{mountpoint="${NEXTCLOUD_DISK_MOUNT:-/mnt/nextcloud-disk}"}) >= 90
+              for: 1m
+              labels: { severity: warning, disk: nextcloud }
+              annotations:
+                summary: "Nextcloud-Disk ist zu {{ $$value | humanize }} % belegt"
+
+            - alert: NextcloudDiskFehlt
+              expr: absent(node_filesystem_size_bytes{mountpoint="${NEXTCLOUD_DISK_MOUNT:-/mnt/nextcloud-disk}"})
+              for: 1m
+              labels: { severity: critical, disk: nextcloud }
+              annotations: { summary: "Nextcloud-Disk ist nicht gemountet" }
+
         - name: containers
           rules:
             - alert: ImmichDown
