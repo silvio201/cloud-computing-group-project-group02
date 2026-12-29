@@ -47,7 +47,7 @@ try {
         $disk | Initialize-Disk -PartitionStyle GPT -PassThru | Out-Null
     }
     $partition = $disk | New-Partition -UseMaximumSize
-    $partition | Format-Volume -FileSystem $FileSystem -NewFileSystemLabel "Nextcloud" -Confirm:$false | Out-Null
+    $partition | Format-Volume -FileSystem $FileSystem -NewFileSystemLabel "Immich" -Confirm:$false | Out-Null
     $partition | Add-PartitionAccessPath -AccessPath $MountPath
 }
 catch {

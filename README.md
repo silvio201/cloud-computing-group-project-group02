@@ -72,35 +72,44 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 Before we configure Immich we will first setup a virtual disk which we will use later for test purposes:
 
 Setup virtual disk (Linux)
-1. Navigate using the terminal to where the git repo is located and navigate into ./immich
+1. Open a terminal in the cloned repository and navigate into ./immich
 2. Run the following command:
-    sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
-3. This created a virtual disk and mounted it under mnt/nextcloud-disk
-In case something does not work you can run the delete script: sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+   ```console
+   sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+   ```
+3. This creates a virtual disk and mounts it under /mnt/immich-disk
+
+To remove the disk again (for example if something went wrong), run:
+```console
+sudo ./0_Linux_delete-virtual-disk.sh "$PWD/immich.img" /mnt/immich-disk
+```
+
+**Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/immich-disk` before starting them.
 
 Setup virtual disk (Windows)
-1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
-2. Run the following command:
-    .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk" -OwnerUidGid "33:33"
-3. This created a virtual disk and mounted it under C:\mnt\immich-disk
-In case something does not work you can run the delete script: .\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
 
+This requires a PowerShell with administrator rights and the Hyper-V PowerShell module.
+1. Open PowerShell in the cloned repository and navigate into ./immich
+2. Run the following command:
+   ```console
+   .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk" -OwnerUidGid "33:33"
+   ```
+3. This creates a virtual disk and mounts it under C:\mnt\immich-disk
+
+To remove the disk again, run:
+```console
+.\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk"
+```
 
 1. Open http://localhost:9000
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
    ![](./assets/Immich_1.png)
-   Linux:
-   Click load variables from .env file and select immich/stack.env
-   ![](./assets/Immich_path_stack_env.png)
-   Windows:
-   Before import first open immich/stack.env file and uncomment the #Windows line and comment the other UPLOAD_LOCATION variable. 
-   Afterward click load variables from .env file and select immich/stack.env
-   ![](./assets/Immich_path_stack_env.png)
 4. Click 'Add Stack'
 5. Enter as name "immich" for the new stack.
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Immich_2.png)
+   **Windows only:** add the environment variable `UPLOAD_LOCATION` with the value `C:/mnt/immich-disk/immich`. On Linux no variable is needed.
    This pulls the 'docker-compose.yml' and 'stack.env' file from the immich folder in the GitHub repository and deploys the stack with this information. **Important**: Since this is a test setup the database passwords are set to 'postgres'. In a production environment such passwords should of course not be used.
 7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
 8. After the deployment is finished, you should see something like this:
@@ -119,22 +128,34 @@ Our instance uses a MariaDB to store its data and the configuration provided sho
 Before we configure Nextcloud we will first setup a virtual disk which we will use later for test purposes:
 
 Setup virtual disk (Linux)
-1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
+1. Open a terminal in the cloned repository and navigate into ./nextcloud
 2. Run the following command:
-    sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
-3. This created a virtual disk and mounted it under mnt/nextcloud-disk
-In case something does not work you can run the delete script: sudo ./0_Linux_delete-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
+   ```console
+   sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
+   ```
+3. This creates a virtual disk and mounts it under /mnt/nextcloud-disk
+
+To remove the disk again (for example if something went wrong), run:
+```console
+sudo ./0_Linux_delete-virtual-disk.sh "$PWD/nextcloud.img" /mnt/nextcloud-disk
+```
+
+**Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/nextcloud-disk` before starting them.
 
 Setup virtual disk (Windows)
-1. Navigate using the terminal to where the git repo is located and navigate into ./nextcloud
+
+This requires a PowerShell with administrator rights and the Hyper-V PowerShell module.
+1. Open PowerShell in the cloned repository and navigate into ./nextcloud
 2. Run the following command:
-    .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk" -OwnerUidGid "33:33"
-3. This created a virtual disk and mounted it under C:\mnt\nextcloud-disk
-4. Since Windows and Linux use differnt file path there needs to be a manual step in the nextcloud/docker-compose.yml file:
-    ![](./assets/Nextcloud_0.png)
-   You need to comment out the #Windows... part and comment the line about with #
-5. Docker should now be using the virtual disk created
-In case something does not work you can run the delete script: .\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
+   ```console
+   .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk" -OwnerUidGid "33:33"
+   ```
+3. This creates a virtual disk and mounts it under C:\mnt\nextcloud-disk
+
+To remove the disk again, run:
+```console
+.\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
+```
 
 Setup of nextcloud
 1. Open http://localhost:9000
@@ -144,6 +165,7 @@ Setup of nextcloud
 5. Enter as name "nextcloud"
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Nextcloud_1.png)
+   **Windows only:** add the environment variable `NEXTCLOUD_DATA` with the value `C:/mnt/nextcloud-disk`. On Linux no variable is needed.
 7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
 8. After the deployment is finished, you should see something like this:
    ![](./assets/Nextcloud_2.png)

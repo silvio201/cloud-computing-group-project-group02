@@ -18,8 +18,8 @@ services:
     depends_on:
       - db
     volumes:
-      - /mnt/nextcloud-disk:/var/www/html
-      # Windows: - C:/mnt/nextcloud-disk:/var/www/html
+      # Linux default; on Windows set NEXTCLOUD_DATA in Portainer
+      - ${NEXTCLOUD_DATA:-/mnt/nextcloud-disk}:/var/www/html
     env_file:
       - stack.env
     networks:
