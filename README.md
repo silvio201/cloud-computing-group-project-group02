@@ -69,6 +69,38 @@ In this section we will add this GitHub repository as a source in Portainer. Thi
 Immich is an open-source software providing a Google Photos like functionality. It manages Images and Videos, you can create Albums and the machine learning software identifies faces and groups them accordingly.
 Our Immich instance consists of the Immich Server, the Immich machine learning container, a redis key-value storage and a postgres database. These 4 containers will be hosted in a single stack.
 
+Before we configure Immich we will first setup a virtual disk which we will use later for test purposes:
+
+Setup virtual disk (Linux)
+1. Open a terminal in the cloned repository and navigate into ./immich
+2. Run the following command:
+   ```console
+   sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/immich.img" /mnt/immich-disk 33:33
+   ```
+3. This creates a virtual disk and mounts it under /mnt/immich-disk
+
+To remove the disk again (for example if something went wrong), run:
+```console
+sudo ./0_Linux_delete-virtual-disk.sh "$PWD/immich.img" /mnt/immich-disk
+```
+
+**Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/immich-disk` before starting them.
+
+Setup virtual disk (Windows)
+
+This requires a PowerShell with administrator rights and the Hyper-V PowerShell module.
+1. Open PowerShell in the cloned repository and navigate into ./immich
+2. Run the following command:
+   ```console
+   .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk" -OwnerUidGid "33:33"
+   ```
+3. This creates a virtual disk and mounts it under C:\mnt\immich-disk
+
+To remove the disk again, run:
+```console
+.\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\immich.vhdx" -MountPath "C:\mnt\immich-disk"
+```
+
 1. Open http://localhost:9000
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
@@ -77,6 +109,7 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 5. Enter as name "immich" for the new stack.
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Immich_2.png)
+   **Windows only:** add the environment variable `UPLOAD_LOCATION` with the value `C:/mnt/immich-disk/immich`. On Linux no variable is needed.
    This pulls the 'docker-compose.yml' and 'stack.env' file from the immich folder in the GitHub repository and deploys the stack with this information. **Important**: Since this is a test setup the database passwords are set to 'postgres'. In a production environment such passwords should of course not be used.
 7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
 8. After the deployment is finished, you should see something like this:
@@ -92,6 +125,39 @@ Our Immich instance consists of the Immich Server, the Immich machine learning c
 Nextcloud is an open-source file hosting service, which provides the capabilities to store files. Give other user access to those files and collaborate on them. Also tools make it possible to sync files from end devices to your Nextcloud account.
 Our instance uses a MariaDB to store its data and the configuration provided should **NOT** be used as is in productive environments.
 
+Before we configure Nextcloud we will first setup a virtual disk which we will use later for test purposes:
+
+Setup virtual disk (Linux)
+1. Open a terminal in the cloned repository and navigate into ./nextcloud
+2. Run the following command:
+   ```console
+   sudo ./0_Linux_create-virtual-disk.sh 2G "$PWD/nextcloud.img" /mnt/nextcloud-disk 33:33
+   ```
+3. This creates a virtual disk and mounts it under /mnt/nextcloud-disk
+
+To remove the disk again (for example if something went wrong), run:
+```console
+sudo ./0_Linux_delete-virtual-disk.sh "$PWD/nextcloud.img" /mnt/nextcloud-disk
+```
+
+**Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/nextcloud-disk` before starting them.
+
+Setup virtual disk (Windows)
+
+This requires a PowerShell with administrator rights and the Hyper-V PowerShell module.
+1. Open PowerShell in the cloned repository and navigate into ./nextcloud
+2. Run the following command:
+   ```console
+   .\0_Windows_Create-VirtualDisk.ps1 -Size 2G -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk" -OwnerUidGid "33:33"
+   ```
+3. This creates a virtual disk and mounts it under C:\mnt\nextcloud-disk
+
+To remove the disk again, run:
+```console
+.\0_Windows_Remove-VirtualDisk.ps1 -ImagePath "$PWD\nextcloud.vhdx" -MountPath "C:\mnt\nextcloud-disk"
+```
+
+Setup of nextcloud
 1. Open http://localhost:9000
 2. Choose the 'local' environment.
 3. Navigate to 'Stacks'
@@ -99,6 +165,7 @@ Our instance uses a MariaDB to store its data and the configuration provided sho
 5. Enter as name "nextcloud"
 6. For Build Method choose 'Repository' and enter the following:
    ![](./assets/Nextcloud_1.png)
+   **Windows only:** add the environment variable `NEXTCLOUD_DATA` with the value `C:/mnt/nextcloud-disk`. On Linux no variable is needed.
 7. Click 'Deploy the stack'. This automatically pulls all required images and starts the containers with the predefined configuration.
 8. After the deployment is finished, you should see something like this:
    ![](./assets/Nextcloud_2.png)
