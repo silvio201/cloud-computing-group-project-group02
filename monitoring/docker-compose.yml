@@ -68,6 +68,6 @@ volumes:
   prometheus-data:
 
 networks:
-  monitoring_default:
+  default:
     external: true
     name: monitoring_default

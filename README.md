@@ -172,8 +172,7 @@ Use for value the copied token from the console
 
 #### Testing Exports
 1. Open http://localhost:9090. There you find the Prometheus interface.
-2. Go to http://localhost:9090/targets here you can see if the exporters are up:
-![](assets/Prometheus_setup_8.png)
+2. Go to http://localhost:9090/targets here you can see if the exporters are up.
 
 ### Visualising the Data (Grafana)
 
