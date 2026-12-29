@@ -46,6 +46,23 @@ services:
       NEXTCLOUD_AUTH_TOKEN: ${NEXTCLOUD_AUTH_TOKEN}
     restart: unless-stopped
 
+  alertmanager:
+    image: prom/alertmanager
+    container_name: alertmanager
+    ports:
+      - "9093:9093"
+    configs:
+      - source: alertmanager_config
+        target: /etc/alertmanager/alertmanager.yml
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+
   #Config was added because limitation of community edition
 configs:
   prometheus_config:
@@ -54,6 +71,10 @@ configs:
         scrape_interval: 15s
       rule_files:
         - /etc/prometheus/alerts.yml
+      alerting:
+        alertmanagers:
+          - static_configs:
+              - targets: ["alertmanager:9093"]
       scrape_configs:
         - job_name: prometheus
           static_configs:
@@ -78,12 +99,24 @@ configs:
   prometheus_rules:
     content: |
       groups:
+        #- name: disk
+        #  rules:
+        #    - alert: DiskFastVoll Windows
+        #      expr: |
+        #        100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
+        #                 / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
+        #      for: 1m
+        #      labels:
+        #        severity: warning
+        #      annotations:
+        #        summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
+      
         - name: disk
           rules:
-            - alert: DiskFastVoll
+            - alert: DiskFastVoll Linux
               expr: |
-                100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
-                         / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
+                         / node_filesystem_size_bytes{mountpoint="/"}) >= 90
               for: 1m
               labels:
                 severity: warning
@@ -117,6 +150,29 @@ configs:
               for: 1m
               labels: { severity: critical }
               annotations: { summary: "Target {{ $$labels.job }} ist nicht erreichbar" }
+
+  alertmanager_config:
+    content: |
+      global:
+        smtp_smarthost: "mailpit:1025"
+        smtp_from: "alertmanager@example.com"
+        smtp_require_tls: false
+      route:
+        receiver: human
+        group_by: [alertname, container]
+        group_wait: 10s
+        repeat_interval: 5m
+        routes:
+          - matchers: ['remediation="restart"']
+            receiver: remediation
+      receivers:
+        - name: human
+          email_configs:
+            - to: "team@example.com"
+              send_resolved: true
+        - name: remediation
+          webhook_configs:
+            - url: http://remediation:8000/alerts
 
 volumes:
   prometheus-data:
