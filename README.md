@@ -314,10 +314,27 @@ sudo ./01_stop-server.sh
 
 Without a running Remediation Controller the container is not restarted automatically. After `01_stop-server.sh` you can start it yourself with `sudo docker start immich_server`.
 
-### Reset
+### Reset Immich
 
 Run the reset script after a test, especially after `03_broken-storage.sh` and `04_disk-full.sh`. It removes the fill file, restores the marker files and restarts Immich. No photos are deleted.
 
 ```console
 sudo ./reset.sh
 ```
+
+### Fault injection for Nextcloud
+
+The scripts are located in `fault-injection/nextcloud`. They are written for Linux, require the whole setup from above to be running:
+
+```console
+cd fault-injection/nextcloud
+```
+
+| Script | Injected fault |  Expected behaviour |
+|---|---|---|---|
+| `./nextcloud-parallel-upload.sh 30 ./nextcloud-upload.sh myJKU_white.png "loadtest" 30` | 30 connections uploading 30 files, maximises memory and cpu usage | Notification of user |
+| `./nextcloud-parallel-upload.sh 10 ./nextcloud-upload.sh archiev.tar.gz "loadtest" 65` | upload with 10 connections 50 files about 1,6MiB this will fill up the storage of 2GB| The controller notfies a human that the storage is full. |
+
+### Reset Nextcloud
+All test data is stored in the folder "loadtest". In Nextcloud just delete this folder to free up space and then delete the trash.
+
