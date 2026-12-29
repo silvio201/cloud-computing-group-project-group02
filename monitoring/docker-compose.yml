@@ -17,11 +17,6 @@ services:
   node_exporter:
     image: prom/node-exporter
     container_name: node-exporter
-    # zugriff auf disk
-    command:
-      - --path.rootfs=/host
-    volumes:
-      - /:/host:ro #,rslave
     restart: unless-stopped
     pid: host
     command:
