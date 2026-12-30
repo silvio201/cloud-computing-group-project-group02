@@ -1,5 +1,3 @@
-version: '2'
-
 services:
   db:
     image: mariadb:10.6
@@ -16,11 +14,12 @@ services:
     image: nextcloud
     restart: always
     ports:
-      - 8080:80
-    links:
+      - "8080:80"
+    depends_on:
       - db
     volumes:
-      - nextcloud-data:/var/www/html
+      # Linux default; on Windows set NEXTCLOUD_DATA in Portainer
+      - ${NEXTCLOUD_DATA:-/mnt/nextcloud-disk}:/var/www/html
     env_file:
       - stack.env
     networks:
@@ -28,9 +27,7 @@ services:
       - monitoring_default
 
 volumes:
-  nextcloud-data:
   nextcloud-db:
-
 
 networks:
   internal: null

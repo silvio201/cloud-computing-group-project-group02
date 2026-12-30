@@ -4,18 +4,18 @@
   "metadata": {
     "name": "adzg8jn",
     "namespace": "default",
-    "uid": "33265480-6182-4131-8ea3-4349d9760d0b",
-    "resourceVersion": "1798533809809997",
-    "generation": 6,
-    "creationTimestamp": "2026-12-29T08:13:25Z",
+    "uid": "81ec5d56-aaa1-439e-a7c8-e3095de0c246",
+    "resourceVersion": "1798552176824998",
+    "generation": 8,
+    "creationTimestamp": "2026-12-29T13:45:37Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "3118073555673088"
+      "grafana.app/deprecatedInternalID": "3201671653040128"
     },
     "annotations": {
-      "grafana.app/createdBy": "user:cg8pvem5p65tsb",
-      "grafana.app/saved-from-ui": "Grafana v13.4.1 (25306c3ca1)",
-      "grafana.app/updatedBy": "user:cg8pvem5p65tsb",
-      "grafana.app/updatedTimestamp": "2026-12-29T08:43:29Z"
+      "grafana.app/createdBy": "user:bg7j8cc5zqarke",
+      "grafana.app/saved-from-ui": "Grafana v13.4.0 (e360c799ed)",
+      "grafana.app/updatedBy": "user:bg7j8cc5zqarke",
+      "grafana.app/updatedTimestamp": "2026-12-29T13:49:36Z"
     }
   },
   "spec": {
@@ -83,7 +83,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -198,7 +198,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -272,6 +272,121 @@
           }
         }
       },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Free Space (photos)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "PBFA97CFB590B2093"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "node_filesystem_free_bytes{mountpoint=~\"/mnt/immich-disk\"}",
+                        "legendFormat": "{{mountpoint}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.4.0",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "panel-2": {
         "kind": "Panel",
         "spec": {
@@ -312,7 +427,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -427,7 +542,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -475,7 +590,7 @@
         "kind": "Panel",
         "spec": {
           "id": 4,
-          "title": "Free Space",
+          "title": "Free Space (files)",
           "description": "",
           "links": [],
           "data": {
@@ -494,8 +609,8 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "nextcloud_free_space_bytes",
-                        "legendFormat": "__auto",
+                        "expr": "node_filesystem_free_bytes{mountpoint=~'/mnt/nextcloud-disk|'}",
+                        "legendFormat": "{{mountpoint}}",
                         "range": true
                       }
                     },
@@ -511,7 +626,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -626,7 +741,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "histogram",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -720,7 +835,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -835,7 +950,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "bargauge",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "displayMode": "basic",
@@ -928,7 +1043,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -1042,7 +1157,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.4.1",
+            "version": "13.4.0",
             "spec": {
               "options": {
                 "legend": {
@@ -1262,6 +1377,15 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-6"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
                         }
                       }
                     }
