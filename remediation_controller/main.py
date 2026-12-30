@@ -1,123 +1,100 @@
+import os
+from threading import Lock
 from time import monotonic
 
 import docker
 
 from datetime import datetime
-## webhook
 from fastapi import FastAPI
 from docker.errors import APIError, NotFound
-### mail
 from prometheus_client import Gauge, make_asgi_app
 
 
-#get the docker
+# connect to Docker
 client = docker.from_env()
-### Test ####
-#test if conncect
-print("Verbunden:", client.ping())
-#get names
+# check the connection
+print("Connected:", client.ping())
+# list the running containers
 for c in client.containers.list():
-    print(f"Empfangen: {c.name}: {c.status}")
+    print(f"Found: {c.name}: {c.status}")
 
-### Webhook einbinden ###
+# web app for the webhook and the Prometheus metrics
 app = FastAPI()
 app.mount("/metrics", make_asgi_app())
-# konstanten definieren
+# constants
 CONTAINER = {"immich_server", "nextcloud-app-1"}
 STACK: dict[str, list[str]] = {
     "immich_server": ["immich_postgres", "immich_redis", "immich_machine_learning", "immich_server"],
     "nextcloud-app-1": ["nextcloud-db-1", "nextcloud-app-1"],
 }
-COOLDOWN_SECONDS = 120
-MAX_TRIES = 5
+COOLDOWN_SECONDS = int(os.getenv("COOLDOWN_SECONDS", "60"))
+MAX_TRIES = int(os.getenv("MAX_TRIES", "3"))
+# a container has to stay healthy this long before its tries are reset
+STABLE_SECONDS = int(os.getenv("STABLE_SECONDS", "300"))
 WINDOW_SECONDS = 3600
-# memory to save wenn a container was freshly started
+# memory to save when a container was freshly started
 history = {name: [] for name in STACK}
-aufgegeben = set()
-#Prometheus metric to communicate to gave_up and send out an email | 0 = alert will be fixed | 1 = gaveup
-gave_up = Gauge("remediation_gave_up", "1 = Neustart hat nicht geholfen", ["container"])
+resolved_at = {}
+# two alerts for the same container can arrive at the same time
+lock = Lock()
+# Prometheus metric that triggers the escalation mail | 0 = being handled | 1 = gave up
+gave_up = Gauge("remediation_gave_up", "1 = restarting did not help", ["container"])
 
 @app.post("/alerts")
-def webhook(daten: dict):
-    ## Daten auslesen ##
-    for alert in daten.get("alerts", []):
+def webhook(payload: dict):
+    # read the alerts
+    for alert in payload.get("alerts", []):
         labels = alert.get("labels", {})
         name = labels.get("container")
         status = alert.get("status")
 
-        #abfrage
+        # only handle alerts that a restart can solve
         if labels.get("remediation") != "restart":
             continue
-        if status != "firing":
-            if name in aufgegeben:
-                log(f"Alert behoben - setze Remediation für {name} zurück")
+        if name not in STACK:
+            log(f"Unknown container: {name}")
+            continue
+
+        with lock:
+            now = monotonic()
+            if status != "firing":
+                # keep the history: in a crash loop the alert resolves for a short time
+                resolved_at[name] = now
+                gave_up.labels(name).set(0)
+                continue
+
+            since = resolved_at.pop(name, None)
+            if since is not None and now - since > STABLE_SECONDS:
+                log(f"{name} was stable - resetting tries")
                 history[name].clear()
-                aufgegeben.discard(name)
-            gave_up.labels(name).set(0)
-            continue
 
-        #check cooldown
-        now = monotonic()
-        history[name] = [t for t in history[name] if now - t < WINDOW_SECONDS]
-        if history[name] and now - history[name][-1] < COOLDOWN_SECONDS:
-            log(f"Cooldown aktiv für {name}")
-            continue
+            # check cooldown
+            history[name] = [t for t in history[name] if now - t < WINDOW_SECONDS]
+            if history[name] and now - history[name][-1] < COOLDOWN_SECONDS:
+                log(f"Cooldown active for {name}")
+                continue
 
-        #check gave up
-        if len(history[name]) >= MAX_TRIES:
-            gave_up.labels(name).set(1)
-            log(f"Gebe auf: {name}")
-            aufgegeben.add(name)
-            continue
-        history[name].append(now)
+            # check retry limit
+            if len(history[name]) >= MAX_TRIES:
+                gave_up.labels(name).set(1)
+                log(f"Giving up: {name}")
+                continue
+            history[name].append(now)
 
-        for target in STACK[name]:
-            try:
-                c = client.containers.get(target)
-                if c.status != "running":
-                    c.start()
-                    log(f"Gestartet: {target}")
-                elif target == name:
-                    c.restart()
-                    log(f"Neu gestartet: {target}")
-            except NotFound:
-                log(f"Nicht vorhanden: {target}")
-            except APIError as e:
-                log(f"Docker-Fehler bei {target}: {e}")
+            for target in STACK[name]:
+                try:
+                    c = client.containers.get(target)
+                    if c.status != "running":
+                        c.start()
+                        log(f"Started: {target}")
+                    elif target == name:
+                        c.restart()
+                        log(f"Restarted: {target}")
+                except NotFound:
+                    log(f"Not found: {target}")
+                except APIError as e:
+                    log(f"Docker error for {target}: {e}")
     return {"ok": True}
-
-    #     if status == "firing" and name in CONTAINER:
-    #         log(f"Empfangen: {name}: {status}")
-    #         #log("FIIIRE")
-    #
-    #         now = monotonic()
-    #         remaining = COOLDOWN_SECONDS - (now - last_restart.get(name, -COOLDOWN_SECONDS))
-    #         if remaining > 0:
-    #             log(f"Cooldown aktiv für {name} (noch {int(remaining)}s) – Restart übersprungen")
-    #             continue
-    #
-    #         last_restart[name] = now
-    #         targets = STACK_RESTART_ORDER.get(name, [name])
-    #         for target in targets:
-    #             try:
-    #                 c = client.containers.get(target)
-    #                 if c.status != "running":
-    #                     c.start()
-    #                     log(f"Gestartet: {target}")
-    #                 elif target == name:
-    #                     c.restart()
-    #                     log(f"Neu gestartet: {target}")
-    #                 else:
-    #                     c.restart()
-    #                     log(f"Neu gestartet: {target}")
-    #             except NotFound:
-    #                 log(f"Nicht vorhanden (übersprungen): {target}")
-    #             except APIError as e:
-    #                 log(f"Docker-API-Fehler bei {target}: {e}")
-    #     else:
-    #         log(f"Docker running: {name}: {status}")
-    #
-    # return{"ok": True}
 
 def log(text):
     print(f"{datetime.now():%d.%m.%Y %H:%M:%S} {text}")

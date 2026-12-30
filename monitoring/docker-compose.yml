@@ -179,7 +179,7 @@ configs:
         group_by: [alertname, container]
         group_wait: 10s
         group_interval: 30s
-        repeat_interval: 5m
+        repeat_interval: 1m
         routes:
           - matchers: ['remediation="restart"']
             receiver: remediation
