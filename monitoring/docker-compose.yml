@@ -65,6 +65,13 @@ services:
       - "8025:8025"
     restart: unless-stopped
 
+  remediation:
+    build: ../remediation_controller
+    container_name: remediation
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
   #Config was added because limitation of community edition
 configs:
   prometheus_config:
@@ -97,33 +104,36 @@ configs:
         - job_name: nextcloud
           static_configs:
             - targets: ["nextcloud-exporter:9205"]
+        - job_name: remediation
+          static_configs:
+            - targets: ["remediation:8000"]
   #alerts
   prometheus_rules:
     content: |
       groups:
-        #- name: disk
-        #  rules:
-        #    - alert: DiskFastVoll Windows
-        #      expr: |
-        #        100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
-        #                 / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
-        #      for: 1m
-        #      labels:
-        #        severity: warning
-        #      annotations:
-        #        summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
-      
         - name: disk
           rules:
-            - alert: DiskFastVoll Linux
+            - alert: DiskFastVoll Windows
               expr: |
-                100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
-                         / node_filesystem_size_bytes{mountpoint="/"}) >= 90
+                100 * (1 - node_filesystem_avail_bytes{mountpoint="/mnt/host/c"}
+                         / node_filesystem_size_bytes{mountpoint="/mnt/host/c"}) >= 90
               for: 1m
               labels:
                 severity: warning
               annotations:
                 summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
+      
+        #- name: disk
+        #  rules:
+        #    - alert: DiskFastVoll Linux
+        #      expr: |
+        #        100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
+        #                 / node_filesystem_size_bytes{mountpoint="/"}) >= 90
+        #      for: 1m
+        #      labels:
+        #        severity: warning
+        #      annotations:
+        #        summary: "Disk {{ $$labels.mountpoint }} ist zu {{ $$value | humanize }} % belegt"
       
         - name: containers
           rules:
@@ -144,6 +154,11 @@ configs:
               for: 2m
               labels: { severity: warning, remediation: restart, container: nextcloud-app-1 }
               annotations: { summary: "Nextcloud antwortet nicht" }
+            
+            - alert: RemediationFailed
+              expr: remediation_gave_up == 1
+              labels: { severity: critical }
+              annotations: { summary: "Neustart von {{ $$labels.container }} hat nicht geholfen" }
       
         - name: metrics-scraper
           rules:
@@ -163,6 +178,7 @@ configs:
         receiver: human
         group_by: [alertname, container]
         group_wait: 10s
+        group_interval: 30s
         repeat_interval: 5m
         routes:
           - matchers: ['remediation="restart"']
