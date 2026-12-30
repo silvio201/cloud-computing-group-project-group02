@@ -65,6 +65,20 @@ services:
       - "8025:8025"
     restart: unless-stopped
 
+  remediation:
+    build: ../remediation_controller
+    image: remediation-controller
+    # rebuild on redeploy, so that code changes are picked up
+    pull_policy: build
+    container_name: remediation
+    environment:
+      MAX_TRIES: ${MAX_TRIES:-3}
+      COOLDOWN_SECONDS: ${COOLDOWN_SECONDS:-60}
+      STABLE_SECONDS: ${STABLE_SECONDS:-300}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
   #Config was added because limitation of community edition
 configs:
   prometheus_config:
@@ -97,6 +111,9 @@ configs:
         - job_name: nextcloud
           static_configs:
             - targets: ["nextcloud-exporter:9205"]
+        - job_name: remediation
+          static_configs:
+            - targets: ["remediation:8000"]
   #alerts
   prometheus_rules:
     content: |
@@ -162,6 +179,11 @@ configs:
               for: 2m
               labels: { severity: warning, remediation: restart, container: nextcloud-app-1 }
               annotations: { summary: "Nextcloud antwortet nicht" }
+            
+            - alert: RemediationFailed
+              expr: remediation_gave_up == 1
+              labels: { severity: critical }
+              annotations: { summary: "Neustart von {{ $$labels.container }} hat nicht geholfen" }
       
         - name: metrics-scraper
           rules:
@@ -181,7 +203,8 @@ configs:
         receiver: human
         group_by: [alertname, container]
         group_wait: 10s
-        repeat_interval: 5m
+        group_interval: 30s
+        repeat_interval: 1m
         routes:
           - matchers: ['remediation="restart"']
             receiver: remediation
