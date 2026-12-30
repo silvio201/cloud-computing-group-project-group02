@@ -314,10 +314,30 @@ sudo ./01_stop-server.sh
 
 Without a running Remediation Controller the container is not restarted automatically. After `01_stop-server.sh` you can start it yourself with `sudo docker start immich_server`.
 
-### Reset
+### Reset Immich
 
 Run the reset script after a test, especially after `03_broken-storage.sh` and `04_disk-full.sh`. It removes the fill file, restores the marker files and restarts Immich. No photos are deleted.
 
 ```console
 sudo ./reset.sh
 ```
+
+### Fault injection for Nextcloud
+
+The scripts are located in `fault-injection/nextcloud`. They are written for Linux and require the whole setup from above to be running. `nextcloud-upload.sh` uploads one file several times, `nextcloud-parallel-upload.sh` runs several of these uploads at the same time.
+
+For the disk test create a file of 10 MB first:
+
+```console
+cd fault-injection/nextcloud
+head -c 10M /dev/urandom > testfile.bin
+```
+
+| Command | Injected fault | Expected behaviour |
+|---|---|---|
+| `./nextcloud-parallel-upload.sh 30 ./nextcloud-upload.sh myJKU_white.png loadtest 30` | High load: 30 parallel connections with 30 uploads each | The load is visible in the CPU and RAM panels in Grafana. There is no alert rule for CPU or memory. |
+| `./nextcloud-parallel-upload.sh 10 ./nextcloud-upload.sh testfile.bin loadtest 25` | Full disk: 10 parallel connections with 25 uploads each (about 2.5 GB, more than the 2 GB disk) | `NextcloudDiskFastVoll` fires and the Alertmanager sends a mail. Further uploads fail. A restart does not solve this. |
+
+### Reset Nextcloud
+All test data is stored in the folder "loadtest". In Nextcloud just delete this folder to free up space and then delete the trash.
+
