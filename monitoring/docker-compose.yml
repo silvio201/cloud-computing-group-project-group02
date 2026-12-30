@@ -67,7 +67,14 @@ services:
 
   remediation:
     build: ../remediation_controller
+    image: remediation-controller
+    # rebuild on redeploy, so that code changes are picked up
+    pull_policy: build
     container_name: remediation
+    environment:
+      MAX_TRIES: ${MAX_TRIES:-3}
+      COOLDOWN_SECONDS: ${COOLDOWN_SECONDS:-60}
+      STABLE_SECONDS: ${STABLE_SECONDS:-300}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
