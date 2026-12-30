@@ -3,3 +3,4 @@ nextcloud/nextcloud-disk
 ../nextcloud.img
 immich/immich.img
 *.vhdx
+fault-injection/nextcloud/testfile.bin
