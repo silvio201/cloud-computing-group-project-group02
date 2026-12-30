@@ -1,7 +1,7 @@
 services:
   db:
     image: mariadb:10.6
-    restart: always
+    restart: unless-stopped
     command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
     volumes:
       - nextcloud-db:/var/lib/mysql
@@ -12,7 +12,7 @@ services:
 
   app:
     image: nextcloud
-    restart: always
+    restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
