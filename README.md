@@ -85,9 +85,11 @@ sudo ./0_Linux_delete-virtual-disk.sh "$PWD/immich.img" /mnt/immich-disk
 ```
 
 **Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/immich-disk` before starting them.
-**Manual Remounting** 
+
+**Manual remounting** (run in the repository root)
 ```console
-  sudo mount -o loop,rw immich/immich.img /mnt/immich-disk
+sudo mount -o loop,rw immich/immich.img /mnt/immich-disk
+sudo docker restart immich_server node-exporter
 ```
 
 Setup virtual disk (Windows)
@@ -145,9 +147,11 @@ sudo ./0_Linux_delete-virtual-disk.sh "$PWD/nextcloud.img" /mnt/nextcloud-disk
 ```
 
 **Note:** The disk is not mounted again after a reboot (unless it was created with `ADD_FSTAB=1`). The containers would then silently write to the system disk. Check with `findmnt /mnt/nextcloud-disk` before starting them.
-**Manual Remounting** 
+
+**Manual remounting** (run in the repository root)
 ```console
-  sudo mount -o loop,rw nextcloud/nextcloud.img /mnt/nextcloud-disk
+sudo mount -o loop,rw nextcloud/nextcloud.img /mnt/nextcloud-disk
+sudo docker restart nextcloud-app-1 node-exporter
 ```
 
 Setup virtual disk (Windows)
