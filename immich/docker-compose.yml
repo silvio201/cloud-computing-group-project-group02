@@ -27,7 +27,7 @@ services:
     depends_on:
       - redis
       - database
-    restart: always
+    restart: unless-stopped
     healthcheck:
       disable: false
     networks:
@@ -46,7 +46,7 @@ services:
       - model-cache:/cache
     env_file:
       - stack.env
-    restart: always
+    restart: unless-stopped
     healthcheck:
       disable: false
     networks:
@@ -57,7 +57,7 @@ services:
     image: docker.io/valkey/valkey:9@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411
     healthcheck:
       test: redis-cli ping || exit 1
-    restart: always
+    restart: unless-stopped
     networks:
       - internal
 
@@ -77,7 +77,7 @@ services:
     env_file:
       - stack.env
     shm_size: 128mb
-    restart: always
+    restart: unless-stopped
     healthcheck:
       disable: false
     networks:
